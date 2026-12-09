@@ -144,7 +144,7 @@ async function build() {
 
   await step('Growing beard…');
   const hairMat = makeHairMaterial({ roughness: 0.62 });
-  const beard = new THREE.SkinnedMesh(buildBeard(face, Number(params.get('beard') ?? 66000)), hairMat);
+  const beard = new THREE.SkinnedMesh(buildBeard(face, Number(params.get('beard') ?? 110000)), hairMat);
   beard.castShadow = true;
   beard.receiveShadow = true;
   beard.frustumCulled = false;
@@ -154,7 +154,7 @@ async function build() {
   morphTargets.push(beard);
 
   await step('Combing hair…');
-  const hair = new THREE.Mesh(buildScalpHair(face, Number(params.get('hair') ?? 60000)), hairMat);
+  const hair = new THREE.Mesh(buildScalpHair(face, Number(params.get('hair') ?? 80000)), hairMat);
   hair.castShadow = true;
   hair.receiveShadow = true;
   headGroup.add(hair);
