@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Face Simulator</title>
+<link rel="stylesheet" href="src/style.css" />
+<script type="importmap">
+{ "imports": { "three": "./vendor/three/three.module.js", "three/addons/": "./vendor/three/addons/" } }
+</script>
+</head>
+<body>
+<canvas id="view"></canvas>
+<div id="loading"><div class="spinner"></div><span>Sculpting face…</span></div>
+<aside id="panel" class="hidden" aria-label="Mouth controls">
+  <div class="title">Mouth</div>
+  <div class="row">
+    <button id="btnOpen" type="button">Open</button>
+    <button id="btnClose" type="button">Close</button>
+  </div>
+  <label class="slider" for="speed">
+    <span class="lbl">Speed <span id="speedVal">1.0×</span></span>
+    <input id="speed" type="range" min="0.2" max="4" step="0.1" value="1" />
+  </label>
+  <label class="check"><input type="checkbox" id="loop" /> Loop open / close</label>
+  <div class="meter" aria-hidden="true"><div id="meterFill"></div></div>
+  <div class="hint">Arrow keys rotate head · R resets · scroll to zoom</div>
+</aside>
+<script type="module" src="src/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,23 @@
+html,body{margin:0;height:100%;overflow:hidden;background:radial-gradient(ellipse at 50% 35%,#3a3f47 0%,#1b1e23 55%,#0c0d10 100%);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#e8eaed}
+#view{display:block;width:100vw;height:100vh}
+#loading{position:fixed;inset:0;display:flex;gap:12px;align-items:center;justify-content:center;font-size:15px;letter-spacing:.02em;color:#c9ccd1}
+#loading.hidden{display:none}
+.spinner{width:18px;height:18px;border:2px solid #555;border-top-color:#ddd;border-radius:50%;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+#panel{position:fixed;top:16px;right:16px;width:208px;padding:14px 14px 12px;border-radius:12px;background:rgba(20,22,27,.72);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.08);box-shadow:0 8px 30px rgba(0,0,0,.35);font-size:13px;user-select:none}
+#panel.hidden{display:none}
+#panel .title{font-weight:600;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#aeb4bd;margin-bottom:10px}
+#panel .row{display:flex;gap:8px;margin-bottom:12px}
+#panel button{flex:1;padding:8px 0;border-radius:8px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.06);color:#eef0f3;font:inherit;font-weight:500;cursor:pointer;transition:background .15s,border-color .15s}
+#panel button:hover{background:rgba(255,255,255,.13);border-color:rgba(255,255,255,.22)}
+#panel button:active{background:rgba(255,255,255,.2)}
+#panel button:focus-visible,#panel input:focus-visible{outline:2px solid #7fb0ff;outline-offset:2px}
+#panel .slider{display:block;margin-bottom:10px}
+#panel .lbl{display:flex;justify-content:space-between;color:#cfd3d9;margin-bottom:6px}
+#speedVal{font-variant-numeric:tabular-nums;color:#fff}
+#panel input[type=range]{width:100%;accent-color:#8ab4f8;margin:0}
+#panel .check{display:flex;align-items:center;gap:8px;color:#cfd3d9;cursor:pointer;margin-bottom:10px}
+#panel .check input{accent-color:#8ab4f8;margin:0}
+#panel .meter{height:4px;border-radius:2px;background:rgba(255,255,255,.08);overflow:hidden;margin-bottom:10px}
+#meterFill{height:100%;width:0;background:linear-gradient(90deg,#8ab4f8,#c58af9)}
+#panel .hint{font-size:11px;color:#8a919b;line-height:1.4}
