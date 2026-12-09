@@ -305,7 +305,7 @@ const HAIRLINE = monotone([
   [180, -6.7],
 ]);
 const BEARDTOP = monotone([
-  [0, -4.98], [8, -5.02], [14, -5.05], [20, -4.75], [32, -3.65], [45, -2.65], [60, -1.65], [72, -1.0],
+  [0, -4.98], [8, -5.02], [14, -5.1], [20, -5.5], [32, -4.9], [45, -3.9], [60, -2.6], [72, -1.4],
   [78, -0.9], [83, -1.4], [88, -5.6], [96, -9.0], [110, -11], [180, -11],
 ]);
 const BEARDBOT = monotone([
@@ -419,7 +419,7 @@ function makeRows() {
 export function skinColor(x, y, z, info) {
   const ax = Math.abs(x);
   const th = Math.abs(Math.atan2(x, z));
-  let c = [212, 168, 150];
+  let c = [222, 178, 154];
   const n1 = fbm3(x * 0.35, y * 0.35, z * 0.35, 4);
   const n2 = fbm3(x * 1.6 + 3, y * 1.6, z * 1.6, 3);
   const n3 = fbm3(x * 0.9 + 11, y * 0.9, z * 0.9, 3);
@@ -434,13 +434,13 @@ export function skinColor(x, y, z, info) {
   red += 0.15 * (n1 + 0.5) + 0.12 * Math.max(0, n2) + 0.25 * smoothstep(0.05, 0.4, n3) * smoothstep(4, 8, z);
   // broken capillaries around the nose wings
   red += 0.3 * g2(ax - 1.9, y + 3.9, 0.7, 0.6) * smoothstep(7, 9, z) * (0.5 + n2);
-  c = mixRGB(c, [202, 128, 114], clamp(red, 0, 0.6));
+  c = mixRGB(c, [210, 140, 120], clamp(red, 0, 0.5));
   // under-eye darkness
   c = mixRGB(c, [176, 128, 124], 0.45 * g2(ax - 3.25, y + 0.95, 1.0, 0.45) * smoothstep(5, 8, z));
   // eye fold shading
   if (info.eyeD !== undefined && info.eyeD < 0.6) c = mixRGB(c, [168, 120, 106], 0.3 * smoothstep(0.6, -0.05, info.eyeD));
   // lips
-  if (info.lip > 0) c = mixRGB(c, [170, 104, 98], info.lip * 0.9);
+  if (info.lip > 0) c = mixRGB(c, [178, 118, 108], info.lip * 0.85);
   if (info.roll > 0) {
     const L = 1 - smoothstep(H.hw - 0.4, H.hw + 0.05, ax);
     c = mixRGB(c, [150, 62, 64], L * smoothstep(0, 0.5, info.roll));
@@ -450,10 +450,10 @@ export function skinColor(x, y, z, info) {
   c = mixRGB(c, [80, 38, 34], 0.6 * g2(ax - 0.62, y + 4.82, 0.24, 0.14) * smoothstep(8, 10, z));
   // stubble / beard shadow
   const bm = info.beard;
-  if (bm > 0) c = mixRGB(c, [92, 76, 70], bm * (0.62 + 0.12 * n2));
+  if (bm > 0) c = mixRGB(c, [70, 52, 41], bm * (0.85 + 0.1 * n2));
   // scalp under hair
   const hm = info.hair;
-  if (hm > 0) c = mixRGB(c, [62, 50, 43], hm * 0.9);
+  if (hm > 0) c = mixRGB(c, [74, 56, 42], hm * 0.88);
   // eyebrow skin
   if (info.brow > 0) c = mixRGB(c, [96, 74, 64], info.brow * 0.65);
   // mottling and small spots

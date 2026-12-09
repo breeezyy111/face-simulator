@@ -6,8 +6,9 @@ import { clamp, lerp, smoothstep, rng, srgbToLinear, fbm3 } from './math.js';
 import { buildStrandGeometry } from './strands.js';
 
 const lin = (c) => c.map(srgbToLinear);
-const DARK = lin([36, 28, 23]);
-const MID = lin([74, 60, 50]);
+const DARK = lin([52, 38, 28]);
+const MID = lin([96, 72, 52]);
+const LIGHT = lin([138, 108, 80]);
 const GREY = lin([150, 145, 140]);
 const WHITE = lin([190, 186, 182]);
 
@@ -111,68 +112,81 @@ function grow(root, comb, len, segs, hmax, opts = {}) {
   return { pts, n: n0 };
 }
 
-function pickColor(R, greyFrac) {
+function pickColor(R, greyFrac, light = 0.3) {
   const r = R();
   let c;
   if (r < greyFrac * 0.3) c = WHITE;
   else if (r < greyFrac) c = GREY;
-  else if (r < greyFrac + 0.25) c = MID;
+  else if (r < greyFrac + light) c = LIGHT;
+  else if (r < greyFrac + light + 0.35) c = MID;
   else c = DARK;
   const k = 0.85 + R() * 0.3;
   return [c[0] * k, c[1] * k, c[2] * k];
 }
 
-export function buildScalpHair(face, count = 60000) {
+export function buildScalpHair(face, count = 80000) {
   const R = rng(101);
   const sample = makeSampler(face, (i) => {
+    const p = face.pos;
     const m = hairMaskAt(face, i);
-    return m;
+    // more strands on top where the hair is long
+    return m * (1 + 1.5 * topFactor(p[i * 3], p[i * 3 + 1], p[i * 3 + 2]));
   });
   const strands = [];
-  const partX = 2.5;
+  const partX = 2.6;
   for (let k = 0; k < count; k++) {
     const root = sample(R);
     const fr = surfaceFrame(root.theta, root.y, root.part);
     const [x, y, z] = fr.p;
     const m = hairMask(x, y, z);
     if (R() > m) continue;
-    const top = smoothstep(4.5, 9.5, y) * smoothstep(-8, -2, z);
-    const crown = smoothstep(-2, -7, z) * smoothstep(5, 10, y);
-    const jitter = [fbm3(x * 0.4, y * 0.4, z * 0.4, 2), fbm3(x * 0.4 + 9, y * 0.4, z * 0.4, 2)];
-    const h0 = (R() - 0.5) * 0.4;
-    const h1 = (R() - 0.5) * 0.4;
+    const top = topFactor(x, y, z);
+    const left = x < partX;
+    const front = smoothstep(-2, 5, z);
+    const h0 = (R() - 0.5) * 0.35;
+    const h1 = (R() - 0.5) * 0.35;
+    const wav = (R() - 0.5) * 0.3;
     const comb = (p, n, f) => {
       const [px, py, pz] = p;
-      let d;
-      if (px < partX) d = [-0.6 - 0.2 * f, -0.12, -0.55];
-      else d = [0.95, -0.35, -0.25];
-      const side = [Math.sign(px) * 0.15, -1, -0.45];
-      const back = [0, -1, -0.1];
-      const tp = smoothstep(4.5, 9.0, py);
-      d = [lerp(side[0], d[0], tp), lerp(side[1], d[1], tp), lerp(side[2], d[2], tp)];
-      const bk = smoothstep(-3, -7, pz) * smoothstep(8, 4, py);
-      d = [lerp(d[0], back[0], bk), lerp(d[1], back[1], bk), lerp(d[2], back[2], bk)];
-      d[0] += jitter[0] * 0.5 + h0 * f;
-      d[2] += jitter[1] * 0.5 + h1 * f;
+      // faded sides and back: short, combed down and back
+      const side = [Math.sign(px) * 0.1, -1, -0.5];
+      // swept top: lifts up off the forehead, then back and over to the side
+      let swept;
+      if (left) swept = [-0.55 + h0, lerp(0.9, -0.6, f) * front, -0.8 - 0.3 * (1 - front) + h1];
+      else swept = [0.9, -0.4, -0.3 + h1];
+      const t = topFactor(px, py, pz);
+      const d = [lerp(side[0], swept[0], t), lerp(side[1], swept[1], t), lerp(side[2], swept[2], t)];
+      d[0] += wav * Math.sin(f * 6);
       return d;
     };
     const edge = smoothstep(0.2, 1, m);
-    const lenBase = lerp(1.1, 3.4, top) + crown * 0.4;
-    const len = lenBase * (0.55 + 0.45 * edge) * (0.8 + R() * 0.4);
-    const hmax = (lerp(0.12, 0.62, top) + 0.1 * crown) * (0.4 + R() * 0.8) * edge;
-    const s = grow(root, comb, len, 5, hmax);
+    let len;
+    let hmax;
+    if (left) {
+      len = lerp(0.5, lerp(4.4, 3.2, 1 - front), top) * (0.8 + R() * 0.4);
+      hmax = lerp(0.05, lerp(1.0, 0.5, 1 - front), top) * (0.6 + R() * 0.7);
+    } else {
+      len = lerp(0.5, 1.8, top) * (0.8 + R() * 0.4);
+      hmax = lerp(0.05, 0.25, top) * (0.6 + R() * 0.7);
+    }
+    len *= 0.6 + 0.4 * edge;
+    hmax *= edge;
+    const s = grow(root, comb, len, top > 0.3 ? 6 : 3, hmax);
     const temple = smoothstep(4, 7, Math.abs(x)) * smoothstep(7, 2, y);
-    const grey = 0.1 + 0.28 * temple;
     strands.push({
       pts: s.pts,
       n: s.n,
-      width: 0.028 + R() * 0.01,
+      width: top > 0.3 ? 0.032 + R() * 0.01 : 0.024 + R() * 0.008,
       jitter: 0.3,
-      color: pickColor(R, grey),
-      rootDark: 0.7,
+      color: pickColor(R, 0.04 + 0.12 * temple, 0.3 + 0.2 * top),
+      rootDark: top > 0.3 ? 0.75 : 0.5,
     });
   }
   return buildStrandGeometry(strands);
+}
+
+function topFactor(x, y, z) {
+  return smoothstep(5.8, 7.8, y) * smoothstep(5.0, 3.4, Math.abs(x)) * smoothstep(-7, -3, z);
 }
 
 function hairMaskAt(face, i) {
@@ -180,7 +194,7 @@ function hairMaskAt(face, i) {
   return hairMask(p[i * 3], p[i * 3 + 1], p[i * 3 + 2]);
 }
 
-export function buildBeard(face, count = 66000) {
+export function buildBeard(face, count = 110000) {
   const R = rng(202);
   const sample = makeSampler(face, (i) => face.param[i * 4 + 3]);
   const strands = [];
@@ -201,7 +215,7 @@ export function buildBeard(face, count = 66000) {
     const comb = (p, n, f) => {
       const [px, py, pz] = p;
       if (mustache) return [sx * (0.5 + 0.3 * f) + a0 * 0.4 * f, -1, 0.3];
-      let d = [sx * 0.12 + jit * 0.45 + a0 * f + wv * Math.sin(ph + f * 7), -1, 0.2 + a1 * f];
+      let d = [sx * 0.15 + jit * 0.35 + a0 * 0.6 * f + wv * 0.5 * Math.sin(ph + f * 7), -1, 0.2 + a1 * f];
       const u = smoothstep(-11.0, -12.6, py) * smoothstep(1.5, 6, pz);
       d = [lerp(d[0], 0.15 * sx, u), lerp(d[1], -0.35, u), lerp(d[2], -1, u)];
       return d;
@@ -211,14 +225,14 @@ export function buildBeard(face, count = 66000) {
     let len;
     let hmax;
     if (mustache) {
-      len = 0.75 + R() * 0.35;
-      hmax = 0.12 + R() * 0.12;
+      len = 0.55 + R() * 0.25;
+      hmax = 0.06 + R() * 0.06;
     } else {
-      len = lerp(1.1, 1.85, chin) * (0.6 + R() * 0.7);
-      len = lerp(len, 1.0 + R() * 0.4, under);
-      hmax = lerp(0.2, 0.62, chin) * (0.45 + R() * 0.8);
+      len = lerp(0.5, 0.95, chin) * (0.7 + R() * 0.6);
+      len = lerp(len, 0.55 + R() * 0.2, under);
+      hmax = lerp(0.06, 0.2, chin) * (0.5 + R() * 0.8);
     }
-    const s = grow(root, comb, len, 6, hmax, mustache ? { yMin: H.ys + 0.12 } : {});
+    const s = grow(root, comb, len, 3, hmax, mustache ? { yMin: H.ys + 0.12 } : {});
     // jaw-open positions: rigidly follow the root
     const rootP = fr.p;
     const w = jawWeight(rootP[0], rootP[1], rootP[2], root.part);
@@ -229,14 +243,14 @@ export function buildBeard(face, count = 66000) {
       const t = jawTransform(q[0], q[1], q[2], w, [0, 0, 0]);
       return [t[0] + off[0], t[1] + off[1], t[2] + off[2]];
     });
-    const grey = 0.16 + 0.12 * chin;
+    const grey = 0.06 + 0.06 * chin;
     strands.push({
       pts: s.pts,
       open,
       n: s.n,
-      width: 0.022 + R() * 0.009,
+      width: 0.022 + R() * 0.008,
       jitter: 0.45,
-      color: pickColor(R, grey),
+      color: pickColor(R, grey, 0.22),
       rootDark: 0.65,
       skin: headWeight(rootP[1], rootP[2]),
     });
@@ -272,7 +286,7 @@ export function buildBrows(face, count = 2600) {
       pts: s.pts,
       n: s.n,
       width: 0.03 + R() * 0.01,
-      color: pickColor(R, 0.12),
+      color: pickColor(R, 0.05, 0.1),
       rootDark: 0.4,
     });
   }

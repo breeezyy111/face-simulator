@@ -1,8 +1,8 @@
 # face-simulator
 
 A real-time 3D face simulator running in the browser with [three.js](https://threejs.org/).
-It shows a procedurally sculpted, middle-aged Caucasian man with a salt-and-pepper
-beard. You can open and close his mouth from a small control panel and turn his
+It shows a procedurally sculpted, middle-aged Caucasian man with a short, groomed
+beard, a swept haircut and a collared button-up shirt. You can open and close his mouth from a small control panel and turn his
 head with the arrow keys.
 
 No models or image assets are loaded. The head, eyes, ears, teeth, hair and beard
@@ -44,5 +44,5 @@ He also blinks and makes small eye movements on his own.
 | `src/mouth.js` | Mouth cavity, teeth, gums and tongue. The lower jaw parts follow the jaw morph. |
 | `src/hair.js`, `src/strands.js` | Strand-based scalp hair, beard, moustache and eyebrows. The strands are grown across the skin surface and drawn as thin ribbons. |
 | `src/textures.js` | Pore normal map and iris texture. The skin material fakes subsurface scattering with wrap lighting. |
-| `src/body.js` | Shoulders and a crew-neck sweater |
+| `src/body.js` | Shoulders and a collared oxford shirt with placket and buttons |
 | `src/main.js` | Scene, lighting, skeleton (the neck twists smoothly), UI and animation loop |
